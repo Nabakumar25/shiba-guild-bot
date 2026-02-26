@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHIBA-GD | Glory System</title>
+    <style>
+        /* Matrix ব্যাকগ্রাউন্ড এনিমেশন */
+        #matrix { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; opacity: 0.15; }
+        body { background: #050505; color: #00ff41; font-family: 'Courier New', monospace; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; overflow: hidden; }
+        .card { background: rgba(10, 15, 10, 0.95); padding: 30px; border-radius: 5px; border: 1px solid #00ff41; text-align: center; width: 340px; box-shadow: 0 0 20px rgba(0, 255, 65, 0.2); }
+        .hidden { display: none; }
+        input, select, button { width: 100%; margin: 12px 0; padding: 14px; background: #000; color: #00ff41; border: 1px solid #00ff41; outline: none; border-radius: 3px; }
+        button { background: #00ff41; color: #000; font-weight: bold; cursor: pointer; transition: 0.3s; border: none; }
+        button:hover { background: #000; color: #00ff41; box-shadow: 0 0 10px #00ff41; }
+        .loader { border: 3px solid #111; border-top: 3px solid #00ff41; border-radius: 50%; width: 45px; height: 45px; animation: spin 1s linear infinite; margin: 20px auto; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        #timer { font-size: 3.5rem; font-weight: bold; }
+        .progress-container { background: #111; height: 6px; width: 100%; margin-top: 15px; border-radius: 10px; overflow: hidden; }
+        .progress-bar { background: #00ff41; height: 100%; width: 0%; transition: 1s linear; }
+        .glitch-logo { font-size: 2.2rem; font-weight: bold; text-shadow: 2px 2px #ff0000; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="container">
+    <div id="step1" class="card">
+        <div class="glitch-logo">SHIBA-GD</div>
+        <p>SYSTEM LOGIN REQUIRED</p>
+        <input type="text" id="user" placeholder="Username">
+        <input type="password" id="pass" placeholder="Password">
+        <button onclick="handleLogin()">ACCESS SYSTEM</button>
+    </div>
+
+    <div id="step2" class="card hidden">
+        <h2>INJECTION CONFIG</h2>
+        <input type="number" id="guildId" placeholder="ENTER GUILD ID">
+        <select id="userCount">
+            <option value="1 USER">1 USER SLOT</option>
+            <option value="4 USERS">4 USER SLOTS</option>
+            <option value="8 USERS">8 USER SLOTS</option>
+        </select>
+        <button onclick="startProcess()">EXECUTE BOT</button>
+    </div>
+
+    <div id="step3" class="card hidden">
+        <h2>PROCESSING...</h2>
+        <div class="loader"></div>
+        <div id="timer">60</div>
+        <div class="progress-container"><div id="progressBar" class="progress-bar"></div></div>
+        <p style="font-size: 0.7rem; margin-top: 10px;">BYPASSING GARENA FIREWALL...</p>
+    </div>
+
+    <div id="step4" class="card hidden">
+        <h1 style="font-size: 4rem;">✓</h1>
+        <h2 style="color: #00ff41;">SUCCESSFUL!</h2>
+        <p>Data sent to secure cloud storage.</p>
+    </div>
+</div>
+
+<script>
+    // Matrix ব্যাকগ্রাউন্ড কোড
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    const letters = "0101010101";
+    const fontSize = 16;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+    function draw() {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.05)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#00ff41"; ctx.font = fontSize + "px monospace";
+        for (let i = 0; i < drops.length; i++) {
+            ctx.fillText(letters[Math.floor(Math.random()*letters.length)], i*fontSize, drops[i]*fontSize);
+            if (drops[i]*fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+        }
+    }
+    setInterval(draw, 35);
+
+    // সিকিউরিটি কি (আপনার দেওয়া Bin ID এবং Master Key)
+    const _0x5a21=['699fc077d0ea881f40da5f7c','$2a$10$b39g0fao5A9TpY2lWVdaUO7Ftfk59FX2CM8i4wI0mU92wFC2oA2wO','SHIBAGD','SUPERGEMINI'];
+
+    // লগইন চেক
+    function handleLogin() {
+        const u = document.getElementById('user').value;
+        const p = document.getElementById('pass').value;
+        if(u === _0x5a21[2] && p === _0x5a21[3]) {
+            showStep(2);
+        } else { alert("ACCESS DENIED!"); }
+    }
+
+    function showStep(s) {
+        document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
+        document.getElementById('step' + s).classList.remove('hidden');
+    }
+
+    // প্রসেস শুরু
+    function startProcess() {
+        const gid = document.getElementById('guildId').value;
+        if(!gid) return alert("গিল্ড আইডি দিন!");
+        showStep(3);
+        let tl = 60;
+        const int = setInterval(() => {
+            tl--;
+            document.getElementById('timer').innerText = tl;
+            document.getElementById('progressBar').style.width = ((60-tl)/60)*100 + "%";
+            if(tl <= 0) {
+                clearInterval(int);
+                saveData(gid, document.getElementById('userCount').value);
+            }
+        }, 1000);
+    }
+
+    // ক্লাউড ডাটা সেভ ফাংশন
+    async function saveData(id, sl) {
+        try {
+            const res = await fetch('https://api.jsonbin.io/v3/b/' + _0x5a21[0] + '/latest', {
+                headers: { "X-Master-Key": _0x5a21[1] }
+            });
+            const d = await res.json();
+            d.record.logs.push({ id, slots: sl, time: new Date().toLocaleString() });
+            await fetch('https://api.jsonbin.io/v3/b/' + _0x5a21[0], {
+                method: 'PUT',
+                headers: { "Content-Type": "application/json", "X-Master-Key": _0x5a21[1] },
+                body: JSON.stringify(d.record)
+            });
+            showStep(4);
+        } catch (e) { alert("Server Error!"); }
+    }
+</script>
+
+</body>
+</html>
